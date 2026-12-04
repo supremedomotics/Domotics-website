@@ -5,6 +5,8 @@ import { Footer } from "@/components/footer"
 import { Header } from "@/components/header"
 import { ServicePageAnalytics, ServiceTrackedLink } from "@/components/service-analytics"
 import { WhatsAppCTA } from "@/components/whatsapp-cta"
+import { EnquiryLink } from "@/components/enquiry-link"
+import { getEnquiryHref } from "@/lib/enquiry"
 import { getServiceBySlug, SERVICES, SITE_URL, type Service } from "@/lib/services"
 
 function Breadcrumbs({ service }: { service: Service }) {
@@ -245,21 +247,21 @@ export function ServiceDetail({ service }: { service: Service }) {
               <p className="mt-5 leading-relaxed text-background/70">Start with a conversation about the property, the brief and the experience you would like to create.</p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <ServiceTrackedLink
-                href="/#contact-form"
-                serviceSlug={service.slug}
-                eventName="project_enquiry_click"
+              <EnquiryLink
+                href={getEnquiryHref({ service: service.slug, source: "service-page-cta", page: `/services/${service.slug}` })}
+                service={service.slug}
+                placement="service_page_primary"
                 className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-background px-7 py-3 text-sm font-medium text-foreground transition-transform duration-300 hover:scale-[1.02]"
               >
                 Discuss Your Project <ArrowRight aria-hidden="true" className="size-4" />
-              </ServiceTrackedLink>
+              </EnquiryLink>
               <ServiceTrackedLink
                 href="/#showroom"
                 serviceSlug={service.slug}
-                eventName="experience_centre_click"
+                eventName="showroom_cta_click"
                 className="inline-flex min-h-12 items-center justify-center rounded-full border border-background/40 px-7 py-3 text-sm font-medium text-background transition-colors hover:bg-background/10"
               >
-                Visit Our Experience Centre
+                Experience Our Showroom
               </ServiceTrackedLink>
             </div>
           </div>

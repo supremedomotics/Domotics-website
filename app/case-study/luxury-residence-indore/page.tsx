@@ -6,6 +6,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
+import { EnquiryLink } from '@/components/enquiry-link'
+import { getEnquiryHref } from '@/lib/enquiry'
 
 const CASAMBI_PROJECT_URL = 'https://casambi.com/projects/mewar-kothi-residence/'
 
@@ -405,18 +407,21 @@ export default function CaseStudyPage() {
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-                <Link
+                <EnquiryLink
                   href="/#showroom"
+                  eventName="showroom_cta_click"
+                  placement="mewar_kothi_case_study"
                   className="px-8 py-4 bg-foreground text-background rounded-full font-medium transition-all duration-300 hover:bg-foreground/90 inline-flex items-center justify-center"
                 >
-                  Book Showroom Visit
-                </Link>
-                <Link
-                  href="/#contact-form"
+                  Experience Our Showroom
+                </EnquiryLink>
+                <EnquiryLink
+                  href={getEnquiryHref({ project: "mewar-kothi", source: "mewar-kothi-case-study", page: "/case-study/luxury-residence-indore" })}
+                  placement="mewar_kothi_case_study"
                   className="px-8 py-4 border border-foreground/20 text-foreground rounded-full font-medium transition-all duration-300 hover:bg-foreground/5 inline-flex items-center justify-center"
                 >
-                  Contact Supreme Domotics
-                </Link>
+                  Discuss Your Project
+                </EnquiryLink>
               </div>
             </motion.div>
           </div>

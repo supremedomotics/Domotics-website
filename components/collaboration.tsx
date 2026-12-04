@@ -3,6 +3,8 @@
 import { motion, useInView } from "framer-motion"
 import { useRef } from "react"
 import Image from "next/image"
+import { track } from "@vercel/analytics"
+import { getEnquiryHref } from "@/lib/enquiry"
 
 export function Collaboration() {
   const ref = useRef(null)
@@ -62,10 +64,11 @@ export function Collaboration() {
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: 0.6 }}
-              href="#contact-form"
+              href={getEnquiryHref({ audience: "architect", source: "architects_designers_section", page: "/" })}
+              onClick={() => track("enquiry_cta_click", { placement: "architects_designers_section", page_location: window.location.pathname })}
               className="inline-flex items-center justify-center rounded-full bg-foreground px-8 py-4 text-base font-medium text-background transition-all duration-300 hover:bg-foreground/90 hover:scale-105"
             >
-              Partner With Us
+              Discuss Your Project
             </motion.a>
           </motion.div>
 

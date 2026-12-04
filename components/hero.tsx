@@ -2,6 +2,8 @@
 
 import Image from "next/image"
 import { ArrowDown } from "lucide-react"
+import { EnquiryLink } from "@/components/enquiry-link"
+import { getEnquiryHref } from "@/lib/enquiry"
 
 export function Hero() {
   return (
@@ -40,25 +42,29 @@ export function Hero() {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <a
-                href="#philosophy"
+              <EnquiryLink
+                href={getEnquiryHref({ source: "homepage-hero", page: "/" })}
+                placement="homepage_hero"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-8 py-4 text-base font-medium text-background transition-all duration-300 hover:bg-foreground/90 hover:scale-105"
               >
-                Explore
-                <ArrowDown className="h-4 w-4" />
-              </a>
-              <a
-                href="#showroom"
+                Request a Private Consultation
+                <ArrowDown aria-hidden="true" className="h-4 w-4" />
+              </EnquiryLink>
+              <EnquiryLink
+                href="/#showroom"
+                placement="homepage_hero"
+                eventName="showroom_cta_click"
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-foreground/20 px-8 py-4 text-base font-medium text-foreground transition-all duration-300 hover:bg-foreground/5"
               >
-                Visit Our Showroom
-              </a>
-              <a
-                href="#contact-form"
+                Experience Our Showroom
+              </EnquiryLink>
+              <EnquiryLink
+                href={getEnquiryHref({ source: "homepage-hero-secondary", page: "/" })}
+                placement="homepage_hero_secondary"
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-foreground/20 px-8 py-4 text-base font-medium text-foreground transition-all duration-300 hover:bg-foreground/5"
               >
-                Start Your Project
-              </a>
+                Discuss Your Project
+              </EnquiryLink>
             </div>
           </div>
 
