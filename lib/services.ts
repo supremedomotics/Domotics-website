@@ -339,10 +339,10 @@ export const SERVICES: Service[] = [
       "A unified experience depends on sound engineering behind the interface. Supreme Domotics works as the system design and integration partner, coordinating supported technologies without claiming to manufacture them or promising universal compatibility.",
     cardDescription:
       "Engineering and integration that brings supported home technologies into a clear, maintainable control experience.",
-    image: "/images/showroom.webp",
-    imageAlt: "A residential technology experience space with several wall-mounted control interfaces",
-    supportingImage: "/images/design-integration.webp",
-    supportingImageAlt: "A close view of a wall-mounted residential control panel set into a refined interior finish",
+    image: "/images/system-integration-hero.png",
+    imageAlt: "Illustrative residential technology room with coordinated home-automation and AV equipment",
+    supportingImage: "/images/system-integration-detail.png",
+    supportingImageAlt: "Illustrative residential automation cabinet with organized control modules, gateways and routed cabling",
     metaTitle: "Smart Home System Integration in Mumbai | Supreme Domotics",
     metaDescription:
       "Supreme Domotics engineers supported KNX, DALI, Casambi, Zigbee, Matter and API integrations into maintainable residential control systems in Mumbai.",
