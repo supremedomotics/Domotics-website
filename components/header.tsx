@@ -8,6 +8,7 @@ import { track } from "@vercel/analytics"
 const navLinks = [
   { label: "Philosophy", href: "/#philosophy" },
   { label: "Services", href: "/services" },
+  { label: "Architects & Designers", href: "/architects-designers" },
   { label: "Experience", href: "/#experience" },
   { label: "Showroom", href: "/#showroom" },
   { label: "Audio Visual", href: "/services/home-theatre-av" },
@@ -40,19 +41,19 @@ export function Header({ solidBackground = false }: { solidBackground?: boolean 
       >
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="flex h-20 items-center justify-between">
-            <a href="/" className="flex items-center gap-2">
+            <a href="/" className="flex items-center gap-2 whitespace-nowrap">
               <span className="font-(family-name:--font-playfair) text-xl font-semibold tracking-tight text-foreground">
                 Supreme Domotics
               </span>
             </a>
 
-            <nav className="hidden lg:flex items-center gap-8">
+            <nav className="hidden lg:flex items-center gap-2 xl:gap-4 2xl:gap-8">
               {navLinks.map((link) => (
                   <a
                     key={link.href}
                     href={link.href}
                     onClick={() => link.href === "/#showroom" && track("experience_centre_click", { source: "header_navigation" })}
-                    className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-300"
+                    className="whitespace-nowrap text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-300"
                   >
                     {link.label}
                   </a>
@@ -63,7 +64,7 @@ export function Header({ solidBackground = false }: { solidBackground?: boolean 
               <a
                 href="/#contact-form"
                 onClick={() => track("project_enquiry_click", { source: "header_cta" })}
-                className="inline-flex items-center justify-center rounded-full bg-foreground px-6 py-2.5 text-sm font-medium text-background transition-all duration-300 hover:bg-foreground/90 hover:scale-105"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-foreground px-6 py-2.5 text-sm font-medium text-background transition-all duration-300 hover:bg-foreground/90 hover:scale-105"
               >
                 Discuss Your Project
               </a>

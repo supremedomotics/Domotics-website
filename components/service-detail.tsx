@@ -262,6 +262,9 @@ export function ServiceDetail({ service }: { service: Service }) {
                 Visit Our Experience Centre
               </ServiceTrackedLink>
             </div>
+            <p className="mt-8 text-sm leading-relaxed text-background/65 lg:text-right">
+              A design professional? <Link href="/architects-designers" className="text-background underline decoration-background/30 underline-offset-4 transition-colors hover:decoration-background">Explore how we collaborate.</Link>
+            </p>
           </div>
         </section>
         <Footer />

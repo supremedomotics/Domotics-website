@@ -115,6 +115,9 @@ export function ServicesOverview() {
             <p className="mt-6 leading-relaxed text-muted-foreground">
               We work alongside architects, interior designers, consultants and contractors from early planning through commissioning. This lets decisions about control, infrastructure, equipment and interfaces be made in context, with the spaces and the people who use them always in view.
             </p>
+            <Link href="/architects-designers" className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone">
+              Architects &amp; Designers partnership <ArrowUpRight aria-hidden="true" className="size-4" />
+            </Link>
           </div>
         </div>
       </section>
