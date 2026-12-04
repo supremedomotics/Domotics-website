@@ -4,6 +4,8 @@ import { motion, useInView } from "framer-motion"
 import { useRef, useState } from "react"
 import Image from "next/image"
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { EnquiryLink } from "@/components/enquiry-link"
+import { getEnquiryHref } from "@/lib/enquiry"
 
 const PROJECT_IMAGES = [
   {
@@ -323,12 +325,13 @@ export function FeaturedProject() {
               >
                 Explore Case Study
               </a>
-              <a
-                href="#showroom"
+              <EnquiryLink
+                href={getEnquiryHref({ project: "mewar-kothi", source: "homepage-featured-project", page: "/" })}
+                placement="homepage_featured_project"
                 className="inline-flex items-center justify-center rounded-full border border-foreground/20 px-8 py-3 text-sm font-medium text-foreground transition-all duration-300 hover:bg-foreground/5"
               >
-                Book Showroom Visit
-              </a>
+                Discuss Your Project
+              </EnquiryLink>
             </div>
           </div>
         </motion.div>

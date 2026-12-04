@@ -4,6 +4,8 @@ import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { Footer } from "@/components/footer"
 import { Header } from "@/components/header"
 import { WhatsAppCTA } from "@/components/whatsapp-cta"
+import { EnquiryLink } from "@/components/enquiry-link"
+import { getEnquiryHref } from "@/lib/enquiry"
 import { SERVICES, SITE_URL } from "@/lib/services"
 
 const process = [
@@ -167,12 +169,12 @@ export function ServicesOverview() {
             <p className="mt-5 max-w-xl leading-relaxed text-muted-foreground">Tell us about your residence, your plans and the experience you want technology to support.</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
-            <Link href="/#contact-form" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-foreground px-7 py-3 text-sm font-medium text-background transition-transform duration-300 hover:scale-[1.02]">
+            <EnquiryLink href={getEnquiryHref({ source: "services_overview", page: "/services" })} placement="services_overview" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-foreground px-7 py-3 text-sm font-medium text-background transition-transform duration-300 hover:scale-[1.02]">
               Discuss Your Project <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-            <Link href="/#showroom" className="inline-flex min-h-12 items-center justify-center rounded-full border border-foreground/25 px-7 py-3 text-sm font-medium text-foreground transition-colors hover:bg-background">
-              Visit Our Experience Centre
-            </Link>
+            </EnquiryLink>
+            <EnquiryLink href="/#showroom" eventName="showroom_cta_click" placement="services_overview" className="inline-flex min-h-12 items-center justify-center rounded-full border border-foreground/25 px-7 py-3 text-sm font-medium text-foreground transition-colors hover:bg-background">
+              Experience Our Showroom
+            </EnquiryLink>
           </div>
         </div>
       </section>
