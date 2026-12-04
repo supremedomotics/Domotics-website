@@ -46,8 +46,8 @@ export const SERVICES: Service[] = [
       "Lighting shapes how a room feels throughout the day. We plan circuits, zones and control around the architecture, selected luminaires and daily routines, bringing practical operation and expressive scenes together.",
     cardDescription:
       "Architectural lighting control, considered scenes and carefully coordinated dimming for the way a home is lived in.",
-    image: "/images/design-integration.webp",
-    imageAlt: "A wall-mounted residential control interface integrated with a refined interior finish",
+    image: "/images/smart-lighting-hero.webp",
+    imageAlt: "Illustrative luxury residence interior with layered cove lighting, warm wall washes and architectural luminaires",
     metaTitle: "Smart Lighting & Lighting Control in Mumbai | Supreme Domotics",
     metaDescription:
       "Plan residential lighting circuits, KNX, DALI and Casambi control, dimming, scenes and keypads with Supreme Domotics in Mumbai.",
@@ -281,8 +281,8 @@ export const SERVICES: Service[] = [
       "A dependable network is foundational to connected living. We plan wired backbone, wireless coverage, capacity and equipment environments around the property and the systems that rely on them—without assuming every home needs the same topology.",
     cardDescription:
       "Structured connectivity, thoughtful Wi-Fi coverage and network infrastructure planned for connected homes.",
-    image: "/images/architecture-plans.webp",
-    imageAlt: "An architect reviewing residential plans at a table in a modern studio",
+    image: "/images/networking-infrastructure-hero.webp",
+    imageAlt: "Illustrative structured network rack with organized patch panels, switches and neatly routed cabling",
     metaTitle: "Home Networking & Wi-Fi in Mumbai | Supreme Domotics",
     metaDescription:
       "Supreme Domotics plans structured cabling, Wi-Fi coverage, switching, routing and connected-home infrastructure for residences in Mumbai.",
@@ -339,10 +339,10 @@ export const SERVICES: Service[] = [
       "A unified experience depends on sound engineering behind the interface. Supreme Domotics works as the system design and integration partner, coordinating supported technologies without claiming to manufacture them or promising universal compatibility.",
     cardDescription:
       "Engineering and integration that brings supported home technologies into a clear, maintainable control experience.",
-    image: "/images/showroom.webp",
-    imageAlt: "A residential technology experience space with several wall-mounted control interfaces",
-    supportingImage: "/images/design-integration.webp",
-    supportingImageAlt: "A close view of a wall-mounted residential control panel set into a refined interior finish",
+    image: "/images/system-integration-hero.png",
+    imageAlt: "Illustrative residential technology room with coordinated home-automation and AV equipment",
+    supportingImage: "/images/system-integration-detail.png",
+    supportingImageAlt: "Illustrative residential automation cabinet with organized control modules, gateways and routed cabling",
     metaTitle: "Smart Home System Integration in Mumbai | Supreme Domotics",
     metaDescription:
       "Supreme Domotics engineers supported KNX, DALI, Casambi, Zigbee, Matter and API integrations into maintainable residential control systems in Mumbai.",
