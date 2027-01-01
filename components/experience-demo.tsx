@@ -9,7 +9,7 @@
  */
 
 import Image from "next/image"
-import { Film, Lightbulb, Moon, Sun, Thermometer, Tv } from "lucide-react"
+import { Film, Lightbulb, Moon, Sun, Thermometer, Tv, X, ChevronRight, Blinds, Speaker, SlidersHorizontal } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import gsap from "gsap"
 
@@ -147,6 +147,11 @@ export function ExperienceDemo() {
   const [fixtureLevels, setFixtureLevels] = useState([100, 100, 100, 100])
   const [hvacTarget, setHvacTarget] = useState(22)
   const [avPower, setAvPower] = useState(false)
+  const [deviceDrawerOpen, setDeviceDrawerOpen] = useState(false)
+  const [selectedDevice, setSelectedDevice] = useState<string | null>(null)
+  const [curtainOpen, setCurtainOpen] = useState(true)
+  const [musicPlaying, setMusicPlaying] = useState(true)
+  const [volume, setVolume] = useState(30)
   const [curtainPosition, setCurtainPosition] = useState(0)
   useEffect(() => { lightProgressRef.current = lightProgress }, [lightProgress])
 
@@ -373,6 +378,10 @@ export function ExperienceDemo() {
     kelvinRef.current = 4000
     setFixtureLevels([100, 100, 100, 100])
     setAvPower(false)
+    setCurtainOpen(true)
+    setMusicPlaying(true)
+    setDeviceDrawerOpen(false)
+    setSelectedDevice(null)
     const sequenceLayers = [
       nightStage1Ref.current, nightStage2Ref.current, nightStage3Ref.current, nightStage4Ref.current,
       morningStage1Ref.current, morningStage2Ref.current, morningStage3Ref.current,
@@ -408,11 +417,11 @@ export function ExperienceDemo() {
     return "Daylight"
   })()
 
-  const lightsValue = lightProgress === 0 ? "Off" : `${lightProgress}%`
+  const lightsValue = fixtureLevels.every(v => v === 0) ? "Off" : `${Math.round(fixtureLevels.reduce((a,b)=>a+b,0)/fixtureLevels.length)}%`
 
   const status = {
     lighting: lightsValue,
-    curtains: mode === "morning" ? "Open" : mode === "night" ? "Partial" : "Closed",
+    curtains: curtainOpen ? "Open" : "Closed",
     av: avPower ? "ON" : "Standby",
     hvac: `${hvacTarget}°C`,
   }
@@ -434,6 +443,34 @@ export function ExperienceDemo() {
               <Image src={room === "living" ? BASE_IMAGE : "/images/Modern%20Luxury%20Bedroom%20with%20City%20Views.png"} alt={room === "living" ? "Luxury living room with skyline views" : "Modern luxury bedroom with city views"} fill priority sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover select-none" draggable={false} />
             </div>
 
+            <div className="absolute top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
+              <div className="rounded-full border border-white/20 bg-black/55 px-3 py-2 text-[10px] tracking-[0.22em] text-white/85 backdrop-blur-md">SUPREMEOS · VILLA SON VIDA</div>
+              <button type="button" onClick={() => { setDeviceDrawerOpen(true); setSelectedDevice(null) }} className="pointer-events-auto flex items-center gap-2 rounded-full border border-amber-200/40 bg-black/65 px-4 py-2.5 text-xs text-white backdrop-blur-md hover:bg-black/85" aria-label="Open residence device controls">
+                <SlidersHorizontal className="h-3.5 w-3.5 text-amber-200" /> Residence control
+              </button>
+            </div>
+            {deviceDrawerOpen && <div className="absolute inset-0 z-[60] flex justify-end">
+              <button type="button" aria-label="Close device drawer" onClick={() => { setDeviceDrawerOpen(false); setSelectedDevice(null) }} className="absolute inset-0 bg-black/55 backdrop-blur-[2px]" />
+              <aside className="relative z-10 h-full w-full max-w-[390px] overflow-y-auto border-l border-white/10 bg-[#090a0b]/[0.97] px-5 py-5 text-white shadow-2xl sm:px-6">
+                <div className="mb-7 flex items-start justify-between">
+                  <div><p className="text-[10px] tracking-[0.24em] text-amber-100/75">{room === "living" ? "LIVING ROOM" : "MASTER BEDROOM"}</p><h3 className="mt-3 font-(family-name:--font-playfair) text-3xl">{selectedDevice ?? (room === "living" ? "Living Room devices" : "Master Bedroom devices")}</h3><p className="mt-1 text-xs text-white/50">{selectedDevice ? "Device controls" : room === "living" ? "8 devices" : "7 devices"}</p></div>
+                  <button type="button" onClick={() => { setDeviceDrawerOpen(false); setSelectedDevice(null) }} className="rounded-full p-2 text-white/70 hover:bg-white/10" aria-label="Close"><X className="h-5 w-5" /></button>
+                </div>
+                {selectedDevice ? <div className="space-y-5">
+                  <button type="button" onClick={() => setSelectedDevice(null)} className="text-xs text-amber-100/80">← All devices</button>
+                  {selectedDevice.toLowerCase().includes("light") ? <><p className="text-sm text-white/65">Brightness</p><input type="range" min="0" max="100" value={fixtureLevels[0]} onChange={e => setFixtureLevels(v => v.map((n,i)=>i===0?Number(e.target.value):n))} className="w-full accent-amber-200"/><p className="text-right text-sm">{fixtureLevels[0]}%</p></> : null}
+                  {selectedDevice.toLowerCase().includes("climate") ? <><p className="text-sm text-white/65">Temperature setpoint</p><input type="range" min="16" max="30" value={hvacTarget} onChange={e=>setHvacTarget(Number(e.target.value))} className="w-full accent-amber-200"/><p className="text-right text-sm">{hvacTarget}°C</p></> : null}
+                  {selectedDevice.toLowerCase().includes("shade") ? <button type="button" onClick={()=>setCurtainOpen(v=>!v)} className="rounded-full border border-amber-100/30 px-4 py-2 text-sm">{curtainOpen ? "Close shades" : "Open shades"}</button> : null}
+                  {selectedDevice.toLowerCase().includes("speaker") || selectedDevice.toLowerCase().includes("media") ? <><button type="button" onClick={()=>setMusicPlaying(v=>!v)} className="rounded-full border border-amber-100/30 px-4 py-2 text-sm">{musicPlaying ? "Pause" : "Play"} music</button><input aria-label="Music volume" type="range" min="0" max="100" value={volume} onChange={e=>setVolume(Number(e.target.value))} className="w-full accent-amber-200"/></> : null}
+                  <p className="text-xs leading-relaxed text-white/40">Simulated device feedback for this website demonstration.</p>
+                </div> : <>
+                  <p className="mb-3 text-[10px] tracking-[0.22em] text-white/45">IN USE NOW</p>
+                  {[[room === "living" ? "Living Room lights" : "Bedroom lights", "On · "+fixtureLevels[0]+"%", "light"],[room === "living" ? "Living Room climate" : "Bedroom climate", "Set to "+hvacTarget+"°C", "climate"],[room === "living" ? "Living Room speaker" : "Bedroom media", musicPlaying ? "Playing · Clair de Lune · Debussy" : "Paused", "speaker"]].map(([name,detail,type])=><button key={name} type="button" onClick={()=>setSelectedDevice(name)} className="flex w-full items-center justify-between border-b border-white/10 py-4 text-left"><span><span className="block text-sm">{name}</span><span className="mt-1 block text-xs text-white/50">{detail}</span></span><ChevronRight className="h-4 w-4 text-white/45"/></button>)}
+                  <p className="mb-2 mt-7 text-[10px] tracking-[0.22em] text-white/45">WHAT THE RESIDENCE IS MADE OF</p>
+                  {[[ "Lighting · 4", "Lights"],["Shades · 1","Shades"],["Climate · 1","Climate"],["Media · 1","Media"]].map(([label,device])=><div key={label} className="border-b border-white/10 py-4"><p className="mb-2 flex items-center gap-3 text-sm text-amber-100/90"><Lightbulb className="h-4 w-4"/>{label}</p><button type="button" onClick={()=>setSelectedDevice(device === "Lights" ? (room === "living" ? "Living Room lights" : "Bedroom lights") : device === "Shades" ? (room === "living" ? "Living Room shades" : "Bedroom shades") : device === "Climate" ? (room === "living" ? "Living Room climate" : "Bedroom climate") : (room === "living" ? "Living Room speaker" : "Bedroom media"))} className="flex w-full items-center justify-between pl-7 text-left"><span><span className="block text-sm">{room === "living" ? "Living Room" : "Master Bedroom"} {device.toLowerCase()}</span><span className="mt-1 block text-xs text-white/50">{device === "Lights" ? "On · "+fixtureLevels[0]+"%" : device === "Shades" ? (curtainOpen ? "Open" : "Closed") : device === "Climate" ? hvacTarget+"°C" : (musicPlaying ? "Playing · Clair de Lune" : "Paused")}</span></span><ChevronRight className="h-4 w-4 text-white/45"/></button></div>)}
+                </>}
+              </aside>
+            </div>}
             <div ref={nightStage1Ref} className="absolute inset-0" style={{ opacity: 0, willChange: "opacity", transform: "translateZ(0)" }}>
               <Image src="/images/night-1.webp" alt="" fill sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover select-none" draggable={false} />
             </div>
@@ -533,7 +570,7 @@ export function ExperienceDemo() {
                   key={`${b.id}-${index}`}
                   role="tab"
                   aria-selected={active}
-                  onClick={() => handleSelect(b.id)}
+                  onClick={() => { handleSelect(b.id); if (b.label === "Reading") setFixtureLevels([35, 35, 85, 20]); if (b.label === "Relax") setFixtureLevels([45, 45, 55, 15]); if (b.label === "Sleep") setFixtureLevels([0, 0, 8, 0]); if (b.label === "Wake Up") setFixtureLevels([75, 75, 65, 25]); if (b.label === "Dinner") setFixtureLevels([55, 55, 40, 20]); if (b.label === "Good Night") setFixtureLevels([0, 0, 5, 0]); }}
                   className={[
                     "flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-2 sm:py-3 rounded-full transition-all duration-300",
                     "focus:outline-none focus-visible:ring-2 focus-visible:ring-background/60",
