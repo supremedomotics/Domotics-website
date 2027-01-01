@@ -551,7 +551,7 @@ export function ExperienceDemo() {
             <div className="rounded-2xl border border-background/10 bg-background/5 p-5">
               <p className="mb-4 text-[11px] uppercase tracking-[0.18em] text-background/70">Individual lighting · demo controls</p>
               <div className="space-y-4">
-                {{...(room === "living" ? ["Cove lighting", "Ceiling spots", "Feature wall", "Accent lighting"] : ["Bedside left", "Bedside right", "Bedroom cove", "Wardrobe accent"])}.map((name, index) => (
+                {(room === "living" ? ["Cove lighting", "Ceiling spots", "Feature wall", "Accent lighting"] : ["Bedside left", "Bedside right", "Bedroom cove", "Wardrobe accent"]).map((name, index) => (
                   <label key={name} className="block">
                     <span className="mb-2 flex justify-between text-sm text-background/85"><span>{name}</span><span className="tabular-nums">{fixtureLevels[index]}%</span></span>
                     <input aria-label={name + " brightness"} type="range" min="0" max="100" value={fixtureLevels[index]} onChange={(event) => setFixtureLevels((levels) => levels.map((level, i) => i === index ? Number(event.target.value) : level))} className="w-full accent-white" />
