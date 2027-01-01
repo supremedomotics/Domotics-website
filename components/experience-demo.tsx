@@ -38,6 +38,7 @@ export function ExperienceDemo() {
   const [temperature, setTemperature] = useState(23)
   const [audio, setAudio] = useState(false)
   const [volume, setVolume] = useState(28)
+  const [roomImageLoaded, setRoomImageLoaded] = useState(false)
   const [live, setLive] = useState({ brightness: 92, kelvin: 5000, curtain: 100, temperature: 23 })
   const liveRef = useRef({ brightness: 92, kelvin: 5000, curtain: 100, temperature: 23 })
 
@@ -57,6 +58,9 @@ export function ExperienceDemo() {
   }, [brightness, kelvin, curtain, temperature])
 
   const activeRoom = rooms[room]
+  useEffect(() => {
+    setRoomImageLoaded(false)
+  }, [activeRoom.image])
   const activeScene = useMemo(() => scenes.find((item) => item.id === scene) ?? scenes[0], [scene])
   const warmth = Math.max(0, Math.min(1, (5000 - live.kelvin) / 3000))
   const tvState = activeScene.tv
@@ -93,8 +97,8 @@ export function ExperienceDemo() {
 
         <div className="relative isolate min-h-[680px] overflow-hidden border border-white/10 bg-[#24221f] sm:min-h-[760px]">
           <div className="absolute inset-0">
-            <Image key={activeRoom.image} src={activeRoom.image} alt={activeRoom.name} fill priority={false} sizes="(max-width: 768px) 100vw, 1500px" className="object-cover" />
-            {room === "living" && tvState !== "on" && <div aria-label={tvState === "standby" ? "Television in standby" : "Television off"} className="pointer-events-none absolute z-[3] overflow-hidden bg-[#030405] shadow-[inset_0_0_10px_rgba(0,0,0,0.9)]" style={{ left: "37.8%", top: "36.4%", width: "24.35%", height: "25.1%", clipPath: "polygon(0.4% 0.8%, 99.6% 0.8%, 99.6% 99.2%, 0.4% 99.2%)", transition: "background-color 500ms ease, opacity 500ms ease" }}>
+            <Image key={activeRoom.image} src={activeRoom.image} alt={activeRoom.name} fill priority={false} sizes="(max-width: 768px) 100vw, 1500px" className="object-cover" onLoad={() => setRoomImageLoaded(true)} />
+            {roomImageLoaded && room === "living" && tvState !== "on" && <div aria-label={tvState === "standby" ? "Television in standby" : "Television off"} className="pointer-events-none absolute z-[3] overflow-hidden bg-[#030405] shadow-[inset_0_0_10px_rgba(0,0,0,0.9)]" style={{ left: "37.8%", top: "36.4%", width: "24.35%", height: "25.1%", clipPath: "polygon(0.4% 0.8%, 99.6% 0.8%, 99.6% 99.2%, 0.4% 99.2%)", transition: "background-color 500ms ease, opacity 500ms ease" }}>
               {tvState === "standby" && <span className="absolute bottom-[2.5%] right-[2.5%] h-[3px] w-[3px] rounded-full bg-[#d2a76b] shadow-[0_0_5px_2px_rgba(210,167,107,0.35)]" />}
             </div>}
             {/* Keep the architectural photograph intact. Simulate controllable luminaires as separate light fields instead of dimming the entire image. */}
