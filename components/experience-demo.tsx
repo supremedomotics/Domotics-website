@@ -91,9 +91,11 @@ export function ExperienceDemo() {
 
         <div className="relative isolate min-h-[680px] overflow-hidden border border-white/10 bg-[#24221f] sm:min-h-[760px]">
           <div className="absolute inset-0">
-            <Image key={activeRoom.image} src={activeRoom.image} alt={activeRoom.name} fill priority={false} sizes="(max-width: 768px) 100vw, 1500px" className="object-cover" style={{ filter: `brightness(${0.1 + (live.brightness / 100) * 0.9}) saturate(${0.68 + (live.brightness / 100) * 0.32})` }} />
-            <div className="absolute inset-0 pointer-events-none" style={{ background: `linear-gradient(115deg, rgba(10,9,8,${0.12 + dimming * 0.66}) 0%, rgba(10,9,8,${0.02 + dimming * 0.3}) 58%, rgba(10,9,8,${0.08 + dimming * 0.52}) 100%)` }} />
-            <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse at 50% 45%, rgba(255,190,112,${warmth * 0.38}) 0%, transparent 68%)` }} />
+            <Image key={activeRoom.image} src={activeRoom.image} alt={activeRoom.name} fill priority={false} sizes="(max-width: 768px) 100vw, 1500px" className="object-cover" />
+            {/* Keep the architectural photograph intact. Simulate controllable luminaires as separate light fields instead of dimming the entire image. */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ opacity: live.brightness / 100, background: `radial-gradient(ellipse 34% 25% at 28% 20%, rgba(255,244,218,${0.18 + (1 - warmth) * 0.12}) 0%, transparent 100%), radial-gradient(ellipse 38% 30% at 72% 24%, rgba(255,220,174,${0.14 + warmth * 0.22}) 0%, transparent 100%), radial-gradient(ellipse 48% 36% at 50% 82%, rgba(255,203,145,${0.08 + warmth * 0.16}) 0%, transparent 100%)`, mixBlendMode: "screen" }} />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ opacity: live.brightness / 100, background: `linear-gradient(180deg, rgba(255,${Math.round(220 - warmth * 48)},${Math.round(170 - warmth * 65)},${0.025 + warmth * 0.09}) 0%, transparent 55%)`, mixBlendMode: "soft-light" }} />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: `linear-gradient(115deg, rgba(10,9,8,${0.10 + dimming * 0.18}) 0%, rgba(10,9,8,${0.01 + dimming * 0.08}) 58%, rgba(10,9,8,${0.06 + dimming * 0.16}) 100%)` }} />
           </div>
 
           <div className="relative z-10 flex min-h-[680px] flex-col justify-between p-6 sm:min-h-[760px] sm:p-10 lg:p-14">
@@ -129,7 +131,7 @@ export function ExperienceDemo() {
                 </div>
                 <div className="space-y-5">
                   <div>
-                    <div className="mb-2 flex items-center justify-between text-xs"><span className="flex items-center gap-2 text-white/75"><Lightbulb className="h-3.5 w-3.5" /> Light intensity</span><span className="tabular-nums text-white">{Math.round(live.brightness)}%</span></div>
+                    <div className="mb-2 flex items-center justify-between text-xs"><span className="flex items-center gap-2 text-white/75"><Lightbulb className="h-3.5 w-3.5" /> Lighting output</span><span className="tabular-nums text-white">{Math.round(live.brightness)}%</span></div>
                     <input aria-label="Light intensity" type="range" min="0" max="100" value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} className="w-full accent-[#d9bd96]" />
                   </div>
                   <div>
@@ -137,7 +139,7 @@ export function ExperienceDemo() {
                     <input aria-label="Colour temperature" type="range" min="2200" max="6500" step="100" value={kelvin} onChange={(e) => setKelvin(Number(e.target.value))} className="w-full accent-[#d9bd96]" />
                   </div>
                   <div>
-                    <div className="mb-2 flex items-center justify-between text-xs"><span className="text-white/75">Window shading</span><span className="tabular-nums text-white">{Math.round(live.curtain)}% open</span></div>
+                    <div className="mb-2 flex items-center justify-between text-xs"><span className="text-white/75">Window shading · visual layer pending</span><span className="tabular-nums text-white">{Math.round(live.curtain)}% open</span></div>
                     <input aria-label="Window shading" type="range" min="0" max="100" value={curtain} onChange={(e) => setCurtain(Number(e.target.value))} className="w-full accent-[#d9bd96]" />
                   </div>
                   <div className="border-t border-white/10 pt-4">
