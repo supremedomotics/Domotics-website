@@ -133,6 +133,7 @@ export function ExperienceDemo() {
   const [screen, setScreen] = useState<"home" | "spaces" | "room">("home")
   const [floor, setFloor] = useState<"B1" | "GF" | "1F" | "2F">("GF")
   const [room, setRoom] = useState<"living" | "bedroom">("living")
+  const [spaceName, setSpaceName] = useState("Living Room")
   const [mode, setMode] = useState<Mode>("morning")
   const [isAnimating, setIsAnimating] = useState(false)
   const prevMode = useRef<Mode>("morning")
@@ -372,6 +373,7 @@ export function ExperienceDemo() {
     tlRef.current?.kill()
     setIsAnimating(false)
     setRoom(nextRoom)
+    setSpaceName(nextRoom === "living" ? "Living Room" : "Master Bedroom")
     setMode("morning")
     prevMode.current = "morning"
     setLightProgress(100)
@@ -457,10 +459,10 @@ export function ExperienceDemo() {
 
   if (screen === "spaces") {
     const cards = floor === "GF"
-      ? [{name:"Living Room",img:"/images/Luxurious%20Living%20Room%20with%20Skyline%20Views.png",status:"Lights on · Music",room:"living",span:"md:col-span-3"},{name:"Dining Room",img:"/images/project-living.png",status:"Lights on",room:"living",span:"md:col-span-2"},{name:"Master Bedroom",img:"/images/Modern%20Luxury%20Bedroom%20with%20City%20Views.png",status:"Soft light · 21°",room:"bedroom",span:"md:col-span-2"},{name:"Kitchen",img:"/images/architecture-plans.webp",status:"Standby",room:"living",span:"md:col-span-3"}]
-      : floor === "B1" ? [{name:"Spa",img:"/images/project-pool.png",status:"Lights on",room:"living",span:"md:col-span-3"},{name:"Home Theatre",img:"/images/home-theatre.webp",status:"Low light",room:"living",span:"md:col-span-2"}]
+      ? [{name:"Living Room",img:"/images/Luxurious%20Living%20Room%20with%20Skyline%20Views.png",status:"Lights on · Music",room:"living",span:"md:col-span-3"},{name:"Dining Room",img:"/images/project-lighting.png",status:"Lights on · Dining scene",room:"living",span:"md:col-span-2"},{name:"Kitchen",img:"/images/system-integration-detail.png",status:"Task lighting · Standby",room:"living",span:"md:col-span-2"}]
+      : floor === "B1" ? [{name:"Spa",img:"/images/project-pool.png",status:"Lights on · Relax",room:"living",span:"md:col-span-3"},{name:"Home Theatre",img:"/images/project-theatre.png",status:"Low light · AV ready",room:"living",span:"md:col-span-2"}]
       : floor === "1F" ? [{name:"Master Bedroom",img:"/images/Modern%20Luxury%20Bedroom%20with%20City%20Views.png",status:"Soft light · 21°",room:"bedroom",span:"md:col-span-3"},{name:"Walk-in Wardrobe",img:"/images/design-integration.webp",status:"Lights off",room:"bedroom",span:"md:col-span-2"}]
-      : [{name:"Terrace",img:"/images/project-exterior.png",status:"Outdoor lighting",room:"living",span:"md:col-span-5"}]
+      : [{name:"Terrace",img:"/images/outdoor-lighting.webp",status:"Outdoor lighting",room:"living",span:"md:col-span-5"}]
     return (
       <section id="experience" className="relative min-h-[760px] bg-[#08090a] px-6 pb-16 pt-28 text-white lg:px-12">
         {appNav}
@@ -468,7 +470,7 @@ export function ExperienceDemo() {
           <div className="flex items-end justify-between"><div><p className="text-[10px] tracking-[0.28em] text-amber-100/65">VILLA SON VIDA</p><h2 className="mt-2 font-(family-name:--font-playfair) text-6xl">Spaces</h2></div><div className="flex gap-5 text-sm">{(["B1","GF","1F","2F"] as const).map(f=><button key={f} onClick={()=>setFloor(f)} className={`pb-2 ${floor===f ? "border-b border-amber-100 text-amber-100" : "text-white/55"}`}>{f}</button>)}</div></div>
           <p className="mt-5 text-[10px] tracking-[0.2em] text-amber-100/65">AFTERNOON　9:11 – 18:36</p>
           <h3 className="mt-10 border-b border-white/10 pb-4 font-(family-name:--font-playfair) text-2xl">{floor==="B1" ? "Basement" : floor==="GF" ? "Ground floor" : floor==="1F" ? "First floor" : "Second floor"}</h3>
-          <div className="mt-6 grid gap-6 md:grid-cols-5">{cards.map(card=><button key={card.name} onClick={()=>{setRoom(card.room as "living"|"bedroom");setScreen("room")}} className={`group relative h-[340px] overflow-hidden rounded-sm text-left ${card.span}`}><Image src={card.img} alt={card.name} fill className="object-cover transition duration-700 group-hover:scale-[1.03]"/><div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-transparent"/><div className="absolute bottom-6 left-6"><h4 className="font-(family-name:--font-playfair) text-3xl">{card.name}</h4><p className="mt-1 text-xs text-white/70">{card.status}</p></div></button>)}</div>
+          <div className="mt-6 grid gap-6 md:grid-cols-5">{cards.map(card=><button key={card.name} onClick={()=>{setRoom(card.room as "living"|"bedroom");setSpaceName(card.name);setScreen("room")}} className={`group relative h-[340px] overflow-hidden rounded-sm text-left ${card.span}`}><Image src={card.img} alt={card.name} fill className="object-cover transition duration-700 group-hover:scale-[1.03]"/><div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-transparent"/><div className="absolute bottom-6 left-6"><h4 className="font-(family-name:--font-playfair) text-3xl">{card.name}</h4><p className="mt-1 text-xs text-white/70">{card.status}</p></div></button>)}</div>
         </div>
       </section>
     )
@@ -499,7 +501,7 @@ export function ExperienceDemo() {
               <button type="button" aria-label="Close device drawer" onClick={() => { setDeviceDrawerOpen(false); setSelectedDevice(null) }} className="absolute inset-0 bg-black/55 backdrop-blur-[2px]" />
               <aside className="relative z-10 h-full w-full max-w-[390px] overflow-y-auto border-l border-white/10 bg-[#090a0b]/[0.97] px-5 py-5 text-white shadow-2xl sm:px-6">
                 <div className="mb-7 flex items-start justify-between">
-                  <div><p className="text-[10px] tracking-[0.24em] text-amber-100/75">{room === "living" ? "LIVING ROOM" : "MASTER BEDROOM"}</p><h3 className="mt-3 font-(family-name:--font-playfair) text-3xl">{selectedDevice ?? (room === "living" ? "Living Room devices" : "Master Bedroom devices")}</h3><p className="mt-1 text-xs text-white/50">{selectedDevice ? "Device controls" : room === "living" ? "8 devices" : "7 devices"}</p></div>
+                  <div><p className="text-[10px] tracking-[0.24em] text-amber-100/75">{spaceName.toUpperCase()}</p><h3 className="mt-3 font-(family-name:--font-playfair) text-3xl">{selectedDevice ?? `${spaceName} devices`}</h3><p className="mt-1 text-xs text-white/50">{selectedDevice ? "Device controls" : "Devices configured in this space"}</p></div>
                   <button type="button" onClick={() => { setDeviceDrawerOpen(false); setSelectedDevice(null) }} className="rounded-full p-2 text-white/70 hover:bg-white/10" aria-label="Close"><X className="h-5 w-5" /></button>
                 </div>
                 {selectedDevice ? <div className="space-y-5">
@@ -511,9 +513,9 @@ export function ExperienceDemo() {
                   <p className="text-xs leading-relaxed text-white/40">Simulated device feedback for this website demonstration.</p>
                 </div> : <>
                   <p className="mb-3 text-[10px] tracking-[0.22em] text-white/45">IN USE NOW</p>
-                  {[[room === "living" ? "Living Room lights" : "Bedroom lights", "On · "+fixtureLevels[0]+"%", "light"],[room === "living" ? "Living Room climate" : "Bedroom climate", "Set to "+hvacTarget+"°C", "climate"],[room === "living" ? "Living Room speaker" : "Bedroom media", musicPlaying ? "Playing · Clair de Lune · Debussy" : "Paused", "speaker"]].map(([name,detail,type])=><button key={name} type="button" onClick={()=>setSelectedDevice(name)} className="flex w-full items-center justify-between border-b border-white/10 py-4 text-left"><span><span className="block text-sm">{name}</span><span className="mt-1 block text-xs text-white/50">{detail}</span></span><ChevronRight className="h-4 w-4 text-white/45"/></button>)}
+                  {[[`${spaceName} lights`, "On · "+fixtureLevels[0]+"%", "light"],[`${spaceName} climate`, "Set to "+hvacTarget+"°C", "climate"],[`${spaceName} media`, musicPlaying ? "Playing · Clair de Lune · Debussy" : "Paused", "speaker"]].map(([name,detail,type])=><button key={name} type="button" onClick={()=>setSelectedDevice(name)} className="flex w-full items-center justify-between border-b border-white/10 py-4 text-left"><span><span className="block text-sm">{name}</span><span className="mt-1 block text-xs text-white/50">{detail}</span></span><ChevronRight className="h-4 w-4 text-white/45"/></button>)}
                   <p className="mb-2 mt-7 text-[10px] tracking-[0.22em] text-white/45">WHAT THE RESIDENCE IS MADE OF</p>
-                  {[[ "Lighting · 4", "Lights"],["Shades · 1","Shades"],["Climate · 1","Climate"],["Media · 1","Media"]].map(([label,device])=><div key={label} className="border-b border-white/10 py-4"><p className="mb-2 flex items-center gap-3 text-sm text-amber-100/90"><Lightbulb className="h-4 w-4"/>{label}</p><button type="button" onClick={()=>setSelectedDevice(device === "Lights" ? (room === "living" ? "Living Room lights" : "Bedroom lights") : device === "Shades" ? (room === "living" ? "Living Room shades" : "Bedroom shades") : device === "Climate" ? (room === "living" ? "Living Room climate" : "Bedroom climate") : (room === "living" ? "Living Room speaker" : "Bedroom media"))} className="flex w-full items-center justify-between pl-7 text-left"><span><span className="block text-sm">{room === "living" ? "Living Room" : "Master Bedroom"} {device.toLowerCase()}</span><span className="mt-1 block text-xs text-white/50">{device === "Lights" ? "On · "+fixtureLevels[0]+"%" : device === "Shades" ? (curtainOpen ? "Open" : "Closed") : device === "Climate" ? hvacTarget+"°C" : (musicPlaying ? "Playing · Clair de Lune" : "Paused")}</span></span><ChevronRight className="h-4 w-4 text-white/45"/></button></div>)}
+                  {[[ "Lighting · 4", "Lights"],["Shades · 1","Shades"],["Climate · 1","Climate"],["Media · 1","Media"]].map(([label,device])=><div key={label} className="border-b border-white/10 py-4"><p className="mb-2 flex items-center gap-3 text-sm text-amber-100/90"><Lightbulb className="h-4 w-4"/>{label}</p><button type="button" onClick={()=>setSelectedDevice(device === "Lights" ? (room === "living" ? "Living Room lights" : "Bedroom lights") : device === "Shades" ? (room === "living" ? "Living Room shades" : "Bedroom shades") : device === "Climate" ? (room === "living" ? "Living Room climate" : "Bedroom climate") : (room === "living" ? "Living Room speaker" : "Bedroom media"))} className="flex w-full items-center justify-between pl-7 text-left"><span><span className="block text-sm">{spaceName} {device.toLowerCase()}</span><span className="mt-1 block text-xs text-white/50">{device === "Lights" ? "On · "+fixtureLevels[0]+"%" : device === "Shades" ? (curtainOpen ? "Open" : "Closed") : device === "Climate" ? hvacTarget+"°C" : (musicPlaying ? "Playing · Clair de Lune" : "Paused")}</span></span><ChevronRight className="h-4 w-4 text-white/45"/></button></div>)}
                 </>}
               </aside>
             </div>}
@@ -587,7 +589,7 @@ export function ExperienceDemo() {
             <div className="hidden md:block absolute top-6 right-6 pointer-events-none z-30 w-[260px]">
               <p className="text-[10px] tracking-[0.25em] uppercase text-white/60 mb-2 ml-1">System Status</p>
               <div className="rounded-2xl bg-black/65 backdrop-blur-md border border-white/10 p-4 space-y-3">
-                <StatusRow icon="lighting" label={room === "living" ? "Living Lights" : "Bedroom Lights"} value={status.lighting} />
+                <StatusRow icon="lighting" label={`${spaceName} lights`} value={status.lighting} />
                 <StatusRow icon="curtains" label="Curtains" value={status.curtains} />
                 <StatusRow icon="av" label="AV" value={status.av} />
                 <StatusRow icon="hvac" label="HVAC" value={status.hvac} />
