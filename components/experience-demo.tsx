@@ -7,6 +7,7 @@ import { ArrowUpRight, AudioLines, ChevronLeft, ChevronRight, Lightbulb, Moon, P
 
 type Room = "living" | "suite"
 type Scene = "daylight" | "evening" | "cinema" | "night"
+type TvState = "off" | "standby" | "on"
 
 const rooms = {
   living: {
@@ -21,11 +22,11 @@ const rooms = {
   },
 }
 
-const scenes: { id: Scene; name: string; note: string; icon: typeof Sun; brightness: number; kelvin: number; curtain: number; temperature: number }[] = [
-  { id: "daylight", name: "Daylight", note: "Bright, clear and open", icon: Sun, brightness: 92, kelvin: 5000, curtain: 100, temperature: 23 },
-  { id: "evening", name: "Evening", note: "Warm light, softer edges", icon: Waves, brightness: 58, kelvin: 3000, curtain: 55, temperature: 22 },
-  { id: "cinema", name: "Cinema", note: "The room falls away", icon: Play, brightness: 12, kelvin: 2700, curtain: 0, temperature: 21 },
-  { id: "night", name: "Night", note: "A gentle, restful glow", icon: Moon, brightness: 18, kelvin: 2400, curtain: 0, temperature: 22 },
+const scenes: { id: Scene; name: string; note: string; icon: typeof Sun; brightness: number; kelvin: number; curtain: number; temperature: number; tv: TvState }[] = [
+  { id: "daylight", name: "Daylight", note: "Bright, clear and open", icon: Sun, brightness: 100, kelvin: 4000, curtain: 100, temperature: 20, tv: "off" },
+  { id: "evening", name: "Evening", note: "Warm light, softer edges", icon: Waves, brightness: 100, kelvin: 2700, curtain: 55, temperature: 20, tv: "standby" },
+  { id: "cinema", name: "Cinema", note: "The room falls away", icon: Play, brightness: 15, kelvin: 2700, curtain: 0, temperature: 20, tv: "on" },
+  { id: "night", name: "Night", note: "A gentle, restful glow", icon: Moon, brightness: 100, kelvin: 2700, curtain: 55, temperature: 20, tv: "standby" },
 ]
 
 export function ExperienceDemo() {
@@ -58,6 +59,7 @@ export function ExperienceDemo() {
   const activeRoom = rooms[room]
   const activeScene = useMemo(() => scenes.find((item) => item.id === scene) ?? scenes[0], [scene])
   const warmth = Math.max(0, Math.min(1, (5000 - live.kelvin) / 3000))
+  const tvState = activeScene.tv
   const dimming = (100 - live.brightness) / 100
 
   const chooseScene = (id: Scene) => {
@@ -129,6 +131,7 @@ export function ExperienceDemo() {
                   <p className="text-[9px] uppercase tracking-[0.22em] text-[#d8bc96]">Atmosphere settings</p>
                   <span className="h-1.5 w-1.5 rounded-full bg-[#b7c69b]" />
                 </div>
+                <div className="mb-5 flex items-center justify-between border-y border-white/10 py-3 text-xs"><span className="text-white/65">Television / AV</span><span className={`uppercase tracking-[0.12em] ${tvState === "on" ? "text-[#d8bc96]" : "text-white/55"}`}>{tvState === "on" ? "Playing · On" : tvState === "standby" ? "Standby" : "Off"}</span></div>
                 <div className="space-y-5">
                   <div>
                     <div className="mb-2 flex items-center justify-between text-xs"><span className="flex items-center gap-2 text-white/75"><Lightbulb className="h-3.5 w-3.5" /> Lighting output</span><span className="tabular-nums text-white">{Math.round(live.brightness)}%</span></div>
@@ -139,7 +142,7 @@ export function ExperienceDemo() {
                     <input aria-label="Colour temperature" type="range" min="2200" max="6500" step="100" value={kelvin} onChange={(e) => setKelvin(Number(e.target.value))} className="w-full accent-[#d9bd96]" />
                   </div>
                   <div>
-                    <div className="mb-2 flex items-center justify-between text-xs"><span className="text-white/75">Window shading · visual layer pending</span><span className="tabular-nums text-white">{Math.round(live.curtain)}% open</span></div>
+                    <div className="mb-2 flex items-center justify-between text-xs"><span className="text-white/75">Window shading</span><span className="tabular-nums text-white">{Math.round(live.curtain)}% open</span></div>
                     <input aria-label="Window shading" type="range" min="0" max="100" value={curtain} onChange={(e) => setCurtain(Number(e.target.value))} className="w-full accent-[#d9bd96]" />
                   </div>
                   <div className="border-t border-white/10 pt-4">
