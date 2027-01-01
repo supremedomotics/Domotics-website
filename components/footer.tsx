@@ -1,7 +1,11 @@
 "use client"
 
 import { motion } from "framer-motion"
+import { usePathname } from "next/navigation"
 import Image from "next/image"
+
+import { getPageEnquiryHref } from "@/lib/enquiry"
+import { track } from "@vercel/analytics"
 
 const navLinks = [
   { label: "Philosophy", href: "/#philosophy" },
@@ -14,6 +18,11 @@ const navLinks = [
 ]
 
 export function Footer() {
+  const pathname = usePathname()
+  const contextualNavLinks = navLinks.map((link) => link.label === "Contact"
+    ? { ...link, href: getPageEnquiryHref(pathname, "footer_navigation") }
+    : link)
+
   return (
     <footer className="bg-background border-t border-border">
       <div className="mx-auto max-w-7xl px-6 lg:px-8 py-16">
@@ -57,10 +66,14 @@ export function Footer() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="grid grid-cols-2 gap-4"
           >
-            {navLinks.map((link) => (
+            {contextualNavLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
+                onClick={() => {
+                  if (link.label === "Contact") track("enquiry_cta_click", { placement: "footer_navigation", page_location: window.location.pathname })
+                  if (link.label === "Showroom") track("showroom_cta_click", { placement: "footer_navigation", page_location: window.location.pathname })
+                }}
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
                 {link.label}

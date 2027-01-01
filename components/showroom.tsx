@@ -3,6 +3,8 @@
 import { motion, useInView } from "framer-motion"
 import { useRef } from "react"
 import Image from "next/image"
+import { EnquiryLink } from "@/components/enquiry-link"
+import { getEnquiryHref } from "@/lib/enquiry"
 import { Lightbulb, Hand, Users, Tv } from "lucide-react"
 
 const features = [
@@ -150,12 +152,14 @@ export function Showroom() {
           transition={{ duration: 0.6, delay: 0.8 }}
           className="text-center"
         >
-          <a
-            href="#contact-form"
+          <EnquiryLink
+            href={getEnquiryHref({ source: "showroom_section", page: "/", audience: "showroom" })}
+            placement="showroom_section"
+            eventName="showroom_cta_click"
             className="inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-8 py-4 text-base font-medium text-background transition-all duration-300 hover:bg-foreground/90 hover:scale-105"
           >
-            Book a Showroom Visit
-          </a>
+            Experience Our Showroom
+          </EnquiryLink>
         </motion.div>
       </div>
     </section>

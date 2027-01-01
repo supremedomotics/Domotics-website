@@ -1,9 +1,12 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { usePathname } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { Menu, X } from "lucide-react"
 import { track } from "@vercel/analytics"
+import { EnquiryLink } from "@/components/enquiry-link"
+import { getPageEnquiryHref } from "@/lib/enquiry"
 
 const navLinks = [
   { label: "Philosophy", href: "/#philosophy" },
@@ -16,8 +19,13 @@ const navLinks = [
 ]
 
 export function Header({ solidBackground = false }: { solidBackground?: boolean }) {
+  const pathname = usePathname()
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const currentNavLinks = navLinks.map((link) => link.label === "Contact"
+    ? { ...link, href: getPageEnquiryHref(pathname, "header_navigation") }
+    : link)
+  const headerEnquiryHref = getPageEnquiryHref(pathname, "header_cta")
 
   useEffect(() => {
     const handleScroll = () => {
@@ -40,18 +48,21 @@ export function Header({ solidBackground = false }: { solidBackground?: boolean 
       >
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="flex h-20 items-center justify-between">
-            <a href="/" className="flex items-center gap-2">
+            <a href="/" className="flex shrink-0 items-center gap-2">
               <span className="font-(family-name:--font-playfair) text-xl font-semibold tracking-tight text-foreground">
                 Supreme Domotics
               </span>
             </a>
 
-            <nav className="hidden lg:flex items-center gap-8">
-              {navLinks.map((link) => (
+            <nav className="hidden lg:flex items-center gap-4 whitespace-nowrap">
+              {currentNavLinks.map((link) => (
                   <a
                     key={link.href}
                     href={link.href}
-                    onClick={() => link.href === "/#showroom" && track("experience_centre_click", { source: "header_navigation" })}
+                    onClick={() => {
+                      if (link.href === "/#showroom") track("showroom_cta_click", { placement: "header_navigation", page_location: window.location.pathname })
+                      if (link.label === "Contact") track("enquiry_cta_click", { placement: "header_navigation", page_location: window.location.pathname })
+                    }}
                     className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-300"
                   >
                     {link.label}
@@ -60,13 +71,13 @@ export function Header({ solidBackground = false }: { solidBackground?: boolean 
             </nav>
 
             <div className="hidden lg:block">
-              <a
-                href="/#contact-form"
-                onClick={() => track("project_enquiry_click", { source: "header_cta" })}
-                className="inline-flex items-center justify-center rounded-full bg-foreground px-6 py-2.5 text-sm font-medium text-background transition-all duration-300 hover:bg-foreground/90 hover:scale-105"
+              <EnquiryLink
+                href={headerEnquiryHref}
+                placement="header_cta"
+                className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-foreground px-4 py-2.5 text-sm font-medium text-background transition-all duration-300 hover:bg-foreground/90 hover:scale-105"
               >
-                Discuss Your Project
-              </a>
+                Request a Private Consultation
+              </EnquiryLink>
             </div>
 
             <button
@@ -108,7 +119,8 @@ export function Header({ solidBackground = false }: { solidBackground?: boolean 
                       key={link.href}
                       href={link.href}
                       onClick={() => {
-                        if (link.href === "/#showroom") track("experience_centre_click", { source: "header_navigation" })
+                        if (link.href === "/#showroom") track("showroom_cta_click", { placement: "mobile_header_navigation", page_location: window.location.pathname })
+                        if (link.label === "Contact") track("enquiry_cta_click", { placement: "mobile_header_navigation", page_location: window.location.pathname })
                         setIsMobileMenuOpen(false)
                       }}
                       initial={{ opacity: 0, y: 20 }}
@@ -119,19 +131,14 @@ export function Header({ solidBackground = false }: { solidBackground?: boolean 
                       {link.label}
                     </motion.a>
                 ))}
-                <motion.a
-                  href="/#contact-form"
-                  onClick={() => {
-                    track("project_enquiry_click", { source: "mobile_header_cta" })
-                    setIsMobileMenuOpen(false)
-                  }}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: navLinks.length * 0.1 }}
+                <EnquiryLink
+                  href={getPageEnquiryHref(pathname, "mobile_header_cta")}
+                  placement="mobile_header_cta"
+                  onClick={() => setIsMobileMenuOpen(false)}
                   className="mt-4 inline-flex items-center justify-center rounded-full bg-foreground px-8 py-3 text-lg font-medium text-background"
                 >
-                  Discuss Your Project
-                </motion.a>
+                  Request a Private Consultation
+                </EnquiryLink>
               </nav>
             </div>
           </motion.div>

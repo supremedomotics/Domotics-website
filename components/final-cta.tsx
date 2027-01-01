@@ -3,14 +3,12 @@
 import { motion, useInView } from "framer-motion"
 import { useRef } from "react"
 import { ArrowRight } from "lucide-react"
+import { EnquiryLink } from "@/components/enquiry-link"
+import { getEnquiryHref } from "@/lib/enquiry"
 
 export function FinalCTA() {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true, margin: "-100px" })
-
-  const scrollToForm = () => {
-    document.getElementById("contact-form")?.scrollIntoView({ behavior: "smooth" })
-  }
 
   return (
     <section id="contact" className="py-32 lg:py-48 bg-foreground text-background relative overflow-hidden">
@@ -54,14 +52,14 @@ export function FinalCTA() {
             transition={{ duration: 0.6, delay: 0.6 }}
             className="mt-12"
           >
-            <button
-              type="button"
-              onClick={scrollToForm}
+            <EnquiryLink
+              href={getEnquiryHref({ source: "homepage_final_cta", page: "/" })}
+              placement="homepage_final_cta"
               className="group inline-flex items-center justify-center gap-3 rounded-full bg-background px-10 py-5 text-lg font-medium text-foreground transition-all duration-300 hover:scale-105 hover:shadow-2xl"
             >
-              Start Your Project
-              <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
-            </button>
+              Request a Private Consultation
+              <ArrowRight aria-hidden="true" className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
+            </EnquiryLink>
           </motion.div>
         </div>
       </div>

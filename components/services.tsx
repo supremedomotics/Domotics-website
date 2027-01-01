@@ -3,7 +3,9 @@
 import { motion, useInView } from "framer-motion"
 import { useRef } from "react"
 import { track } from "@vercel/analytics"
-import { Lightbulb, Home, Shield, Tv, Wifi, Settings } from "lucide-react"
+import { Lightbulb, Home, Shield, Tv, Wifi, Settings, ArrowRight } from "lucide-react"
+import { EnquiryLink } from "@/components/enquiry-link"
+import { getEnquiryHref } from "@/lib/enquiry"
 
 const services = [
   {
@@ -93,6 +95,16 @@ export function Services() {
               </p>
             </motion.a>
           ))}
+        </div>
+
+        <div className="mt-10 text-center">
+          <EnquiryLink
+            href={getEnquiryHref({ source: "homepage-services", page: "/" })}
+            placement="homepage_services"
+            className="inline-flex items-center gap-2 text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"
+          >
+            Discuss Your Project <ArrowRight aria-hidden="true" className="size-4" />
+          </EnquiryLink>
         </div>
       </div>
     </section>
