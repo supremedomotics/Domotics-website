@@ -130,6 +130,8 @@ function StatusRow({ icon, label, value }: { icon: StatusIcon; label: string; va
 }
 
 export function ExperienceDemo() {
+  const [screen, setScreen] = useState<"home" | "spaces" | "room">("home")
+  const [floor, setFloor] = useState<"B1" | "GF" | "1F" | "2F">("GF")
   const [room, setRoom] = useState<"living" | "bedroom">("living")
   const [mode, setMode] = useState<Mode>("morning")
   const [isAnimating, setIsAnimating] = useState(false)
@@ -428,6 +430,50 @@ export function ExperienceDemo() {
 
   const modeBadgeLabel = `${currentButton.label.toUpperCase()} MODE ACTIVE`
 
+  const appNav = (
+    <header className="absolute inset-x-0 top-0 z-50 flex h-20 items-center justify-between border-b border-white/10 bg-black/65 px-6 text-white backdrop-blur-xl lg:px-10">
+      <button onClick={() => setScreen("home")} className="flex items-center gap-3 text-left"><span className="text-xs font-semibold tracking-[0.28em]">SUPREMEOS</span><span className="h-6 w-px bg-white/20"/><span className="text-xs text-white/65">Villa Son Vida</span></button>
+      <nav className="flex items-center gap-1 rounded-full border border-white/10 bg-black/70 p-1 text-xs">
+        {(["home","spaces"] as const).map(item => <button key={item} onClick={() => setScreen(item)} className={`rounded-full px-4 py-3 capitalize transition ${screen === item ? "bg-white/15 text-white" : "text-white/65 hover:text-white"}`}>{item}</button>)}
+        <button onClick={() => setScreen("room")} className={`rounded-full px-4 py-3 transition ${screen === "room" ? "bg-white/15 text-white" : "text-white/65 hover:text-white"}`}>Room</button>
+      </nav>
+      <button onClick={() => { setScreen("room"); setDeviceDrawerOpen(true); setSelectedDevice(null) }} className="rounded-full border border-amber-200/40 px-4 py-2.5 text-xs text-white">Residence control</button>
+    </header>
+  )
+
+  if (screen === "home") return (
+    <section id="experience" className="relative isolate min-h-[760px] overflow-hidden bg-[#08090a] text-white">
+      <div className="absolute inset-0"><Image src="/images/hero-villa.webp" alt="Villa Son Vida residence" fill priority className="object-cover"/><div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/35"/></div>
+      {appNav}
+      <div className="relative z-10 flex min-h-[760px] flex-col justify-end px-8 pb-20 pt-32 lg:px-16">
+        <p className="mb-5 text-[10px] tracking-[0.3em] text-amber-100/80">PRIVATE RESIDENCE · DEMO</p>
+        <h2 className="font-(family-name:--font-playfair) text-6xl md:text-8xl">Villa Son Vida</h2>
+        <p className="mt-7 max-w-xl text-lg text-white/85">Settled, except the bedroom window has a low battery.</p>
+        <div className="mt-5 flex flex-wrap gap-5 text-xs tracking-wide text-white/65"><span>Soft evening light</span><span>22.9°</span><span>Music in 2 spaces</span></div>
+        <button onClick={() => setScreen("spaces")} className="mt-9 w-fit rounded-full border border-amber-100/50 px-6 py-3 text-sm text-amber-50 transition hover:bg-white/10">Explore spaces <span className="ml-3">↗</span></button>
+      </div>
+    </section>
+  )
+
+  if (screen === "spaces") {
+    const cards = floor === "GF"
+      ? [{name:"Living Room",img:"/images/Luxurious%20Living%20Room%20with%20Skyline%20Views.png",status:"Lights on · Music",room:"living",span:"md:col-span-3"},{name:"Dining Room",img:"/images/project-living.png",status:"Lights on",room:"living",span:"md:col-span-2"},{name:"Master Bedroom",img:"/images/Modern%20Luxury%20Bedroom%20with%20City%20Views.png",status:"Soft light · 21°",room:"bedroom",span:"md:col-span-2"},{name:"Kitchen",img:"/images/architecture-plans.webp",status:"Standby",room:"living",span:"md:col-span-3"}]
+      : floor === "B1" ? [{name:"Spa",img:"/images/project-pool.png",status:"Lights on",room:"living",span:"md:col-span-3"},{name:"Home Theatre",img:"/images/home-theatre.webp",status:"Low light",room:"living",span:"md:col-span-2"}]
+      : floor === "1F" ? [{name:"Master Bedroom",img:"/images/Modern%20Luxury%20Bedroom%20with%20City%20Views.png",status:"Soft light · 21°",room:"bedroom",span:"md:col-span-3"},{name:"Walk-in Wardrobe",img:"/images/design-integration.webp",status:"Lights off",room:"bedroom",span:"md:col-span-2"}]
+      : [{name:"Terrace",img:"/images/project-exterior.png",status:"Outdoor lighting",room:"living",span:"md:col-span-5"}]
+    return (
+      <section id="experience" className="relative min-h-[760px] bg-[#08090a] px-6 pb-16 pt-28 text-white lg:px-12">
+        {appNav}
+        <div className="mx-auto max-w-6xl pt-8">
+          <div className="flex items-end justify-between"><div><p className="text-[10px] tracking-[0.28em] text-amber-100/65">VILLA SON VIDA</p><h2 className="mt-2 font-(family-name:--font-playfair) text-6xl">Spaces</h2></div><div className="flex gap-5 text-sm">{(["B1","GF","1F","2F"] as const).map(f=><button key={f} onClick={()=>setFloor(f)} className={`pb-2 ${floor===f ? "border-b border-amber-100 text-amber-100" : "text-white/55"}`}>{f}</button>)}</div></div>
+          <p className="mt-5 text-[10px] tracking-[0.2em] text-amber-100/65">AFTERNOON　9:11 – 18:36</p>
+          <h3 className="mt-10 border-b border-white/10 pb-4 font-(family-name:--font-playfair) text-2xl">{floor==="B1" ? "Basement" : floor==="GF" ? "Ground floor" : floor==="1F" ? "First floor" : "Second floor"}</h3>
+          <div className="mt-6 grid gap-6 md:grid-cols-5">{cards.map(card=><button key={card.name} onClick={()=>{setRoom(card.room as "living"|"bedroom");setScreen("room")}} className={`group relative h-[340px] overflow-hidden rounded-sm text-left ${card.span}`}><Image src={card.img} alt={card.name} fill className="object-cover transition duration-700 group-hover:scale-[1.03]"/><div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-transparent"/><div className="absolute bottom-6 left-6"><h4 className="font-(family-name:--font-playfair) text-3xl">{card.name}</h4><p className="mt-1 text-xs text-white/70">{card.status}</p></div></button>)}</div>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section id="experience" className="py-32 lg:py-40 bg-foreground text-background">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -437,7 +483,7 @@ export function ExperienceDemo() {
           <p className="mt-6 text-xl text-background/70 max-w-2xl mx-auto">Experience how lighting transforms a space — not just functionally, but emotionally.</p>
         </div>
 
-        <div className="relative max-w-5xl mx-auto">
+        <div className="relative max-w-5xl mx-auto">\n          {appNav}
           <div ref={stageRef} className="relative aspect-16/10 rounded-2xl overflow-hidden shadow-2xl bg-neutral-900 isolate" style={{ filter: "brightness(1) contrast(1) saturate(1) hue-rotate(0deg)", willChange: "filter" }}>
             <div className="absolute inset-0" style={{ willChange: "opacity", transform: "translateZ(0)" }}>
               <Image src={room === "living" ? BASE_IMAGE : "/images/Modern%20Luxury%20Bedroom%20with%20City%20Views.png"} alt={room === "living" ? "Luxury living room with skyline views" : "Modern luxury bedroom with city views"} fill priority sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover select-none" draggable={false} />
@@ -557,8 +603,8 @@ export function ExperienceDemo() {
           </div>
 
           <div className="flex justify-center gap-3 mt-8" role="group" aria-label="Choose room">
-            <button type="button" onClick={() => switchRoom("living")} aria-pressed={room === "living"} className={["rounded-full px-5 py-2.5 text-sm font-medium transition-all", room === "living" ? "bg-background text-foreground" : "bg-background/10 text-background/75 hover:bg-background/20"].join(" ")}>Living Room</button>
-            <button type="button" onClick={() => switchRoom("bedroom")} aria-pressed={room === "bedroom"} className={["rounded-full px-5 py-2.5 text-sm font-medium transition-all", room === "bedroom" ? "bg-background text-foreground" : "bg-background/10 text-background/75 hover:bg-background/20"].join(" ")}>Master Bedroom</button>
+            <button type="button" onClick={() => { switchRoom("living"); setScreen("room") }} aria-pressed={room === "living"} className={["rounded-full px-5 py-2.5 text-sm font-medium transition-all", room === "living" ? "bg-background text-foreground" : "bg-background/10 text-background/75 hover:bg-background/20"].join(" ")}>Living Room</button>
+            <button type="button" onClick={() => { switchRoom("bedroom"); setScreen("room") }} aria-pressed={room === "bedroom"} className={["rounded-full px-5 py-2.5 text-sm font-medium transition-all", room === "bedroom" ? "bg-background text-foreground" : "bg-background/10 text-background/75 hover:bg-background/20"].join(" ")}>Master Bedroom</button>
           </div>
 
           <div className="flex flex-wrap justify-center gap-2 sm:gap-3 md:gap-4 mt-8" role="tablist" aria-label="Room scene">
