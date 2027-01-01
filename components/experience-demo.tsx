@@ -1,7 +1,8 @@
 "use client"
 
 import Image from "next/image"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import gsap from "gsap"
 import { ArrowUpRight, AudioLines, ChevronLeft, ChevronRight, Lightbulb, Moon, Play, Sun, Thermometer, Volume2, Waves } from "lucide-react"
 
 type Room = "living" | "suite"
@@ -36,10 +37,29 @@ export function ExperienceDemo() {
   const [temperature, setTemperature] = useState(23)
   const [audio, setAudio] = useState(false)
   const [volume, setVolume] = useState(28)
+  const [live, setLive] = useState({ brightness: 92, kelvin: 5000, curtain: 100, temperature: 23 })
+  const liveRef = useRef({ brightness: 92, kelvin: 5000, curtain: 100, temperature: 23 })
+
+  // Every physical-feeling change is interpolated over four seconds. New input
+  // smoothly retargets an in-flight transition from its current live value.
+  useEffect(() => {
+    const tween = gsap.to(liveRef.current, {
+      brightness,
+      kelvin,
+      curtain,
+      temperature,
+      duration: 4,
+      ease: "power2.inOut",
+      onUpdate: () => setLive({ ...liveRef.current }),
+    })
+    return () => tween.kill()
+  }, [brightness, kelvin, curtain, temperature])
+
   const activeRoom = rooms[room]
   const activeScene = useMemo(() => scenes.find((item) => item.id === scene) ?? scenes[0], [scene])
-  const warmth = Math.max(0, Math.min(1, (5000 - kelvin) / 3000))
-  const overlay = scene === "daylight" ? 0 : scene === "evening" ? 0.12 : scene === "cinema" ? 0.42 : 0.34
+  const warmth = Math.max(0, Math.min(1, (5000 - live.kelvin) / 3000))
+  const dimming = (100 - live.brightness) / 100
+  const curtainClosed = (100 - live.curtain) / 100
 
   const chooseScene = (id: Scene) => {
     const preset = scenes.find((item) => item.id === id)
@@ -74,8 +94,8 @@ export function ExperienceDemo() {
           <div className="absolute inset-0">
             <Image key={activeRoom.image} src={activeRoom.image} alt={activeRoom.name} fill priority={false} sizes="(max-width: 768px) 100vw, 1500px" className="object-cover transition-opacity duration-700" />
             <div className="absolute inset-0 bg-black/20 transition-colors duration-1000" style={{ opacity: overlay + 0.08 }} />
-            <div className="absolute inset-0 transition-all duration-[1800ms]" style={{ background: `linear-gradient(115deg, rgba(10,9,8,${0.48 + overlay * 0.45}) 0%, rgba(10,9,8,${0.08 + overlay * 0.28}) 58%, rgba(10,9,8,${0.28 + overlay * 0.5}) 100%)` }} />
-            <div className="absolute inset-0 transition-all duration-[1800ms]" style={{ background: `radial-gradient(ellipse at 50% 45%, rgba(255,190,112,${warmth * 0.2}) 0%, transparent 68%)` }} />
+            <div className="absolute inset-0 transition-all duration-[1800ms]" style={{ background: `linear-gradient(115deg, rgba(10,9,8,${0.18 + dimming * 0.52}) 0%, rgba(10,9,8,${0.03 + dimming * 0.22}) 58%, rgba(10,9,8,${0.12 + dimming * 0.38}) 100%)` }} />
+            <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse at 50% 45%, rgba(255,190,112,${warmth * 0.38}) 0%, transparent 68%), linear-gradient(90deg, rgba(12,10,8,${curtainClosed * 0.35}) 0%, transparent 18%, transparent 82%, rgba(12,10,8,${curtainClosed * 0.35}) 100%)` }} />
           </div>
 
           <div className="relative z-10 flex min-h-[680px] flex-col justify-between p-6 sm:min-h-[760px] sm:p-10 lg:p-14">
@@ -111,19 +131,19 @@ export function ExperienceDemo() {
                 </div>
                 <div className="space-y-5">
                   <div>
-                    <div className="mb-2 flex items-center justify-between text-xs"><span className="flex items-center gap-2 text-white/75"><Lightbulb className="h-3.5 w-3.5" /> Light intensity</span><span className="tabular-nums text-white">{brightness}%</span></div>
+                    <div className="mb-2 flex items-center justify-between text-xs"><span className="flex items-center gap-2 text-white/75"><Lightbulb className="h-3.5 w-3.5" /> Light intensity</span><span className="tabular-nums text-white">{Math.round(live.brightness)}%</span></div>
                     <input aria-label="Light intensity" type="range" min="0" max="100" value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} className="w-full accent-[#d9bd96]" />
                   </div>
                   <div>
-                    <div className="mb-2 flex items-center justify-between text-xs"><span className="text-white/75">Colour temperature</span><span className="tabular-nums text-white">{kelvin}K</span></div>
+                    <div className="mb-2 flex items-center justify-between text-xs"><span className="text-white/75">Colour temperature</span><span className="tabular-nums text-white">{Math.round(live.kelvin)}K</span></div>
                     <input aria-label="Colour temperature" type="range" min="2200" max="6500" step="100" value={kelvin} onChange={(e) => setKelvin(Number(e.target.value))} className="w-full accent-[#d9bd96]" />
                   </div>
                   <div>
-                    <div className="mb-2 flex items-center justify-between text-xs"><span className="text-white/75">Window shading</span><span className="tabular-nums text-white">{curtain}% open</span></div>
+                    <div className="mb-2 flex items-center justify-between text-xs"><span className="text-white/75">Window shading</span><span className="tabular-nums text-white">{Math.round(live.curtain)}% open</span></div>
                     <input aria-label="Window shading" type="range" min="0" max="100" value={curtain} onChange={(e) => setCurtain(Number(e.target.value))} className="w-full accent-[#d9bd96]" />
                   </div>
                   <div className="border-t border-white/10 pt-4">
-                    <div className="mb-2 flex items-center justify-between text-xs"><span className="flex items-center gap-2 text-white/75"><Thermometer className="h-3.5 w-3.5" /> Climate</span><span className="tabular-nums text-white">{temperature}°C</span></div>
+                    <div className="mb-2 flex items-center justify-between text-xs"><span className="flex items-center gap-2 text-white/75"><Thermometer className="h-3.5 w-3.5" /> Climate</span><span className="tabular-nums text-white">{live.temperature.toFixed(1)}°C</span></div>
                     <input aria-label="Climate temperature" type="range" min="18" max="28" value={temperature} onChange={(e) => setTemperature(Number(e.target.value))} className="w-full accent-[#d9bd96]" />
                   </div>
                   <div className="flex items-center justify-between border-t border-white/10 pt-4">
