@@ -130,6 +130,7 @@ function StatusRow({ icon, label, value }: { icon: StatusIcon; label: string; va
 }
 
 export function ExperienceDemo() {
+  const [room, setRoom] = useState<"living" | "bedroom">("living")
   const [mode, setMode] = useState<Mode>("morning")
   const [isAnimating, setIsAnimating] = useState(false)
   const prevMode = useRef<Mode>("morning")
@@ -353,7 +354,43 @@ export function ExperienceDemo() {
     runTransition(next)
   }
 
-  const currentButton = BUTTONS.find((b) => b.id === mode)!
+  const roomButtons = room === "living" ? BUTTONS : [
+    { id: "morning" as Mode, label: "Wake Up", icon: Sun, desc: "Gentle daylight, open curtains and a fresh start to the day." },
+    { id: "night" as Mode, label: "Relax", icon: Moon, desc: "Warm layered bedroom lighting for a calm evening." },
+    { id: "night" as Mode, label: "Reading", icon: Lightbulb, desc: "Focused bedside and accent lighting for comfortable reading." },
+    { id: "cinema" as Mode, label: "Sleep", icon: Moon, desc: "Lights dimmed, curtains closed and a restful bedroom atmosphere." },
+  ]
+  const switchRoom = (nextRoom: "living" | "bedroom") => {
+    if (nextRoom === room) return
+    tlRef.current?.kill()
+    setIsAnimating(false)
+    setRoom(nextRoom)
+    setMode("morning")
+    prevMode.current = "morning"
+    setLightProgress(100)
+    lightProgressRef.current = 100
+    setKelvin(4000)
+    kelvinRef.current = 4000
+    setFixtureLevels([100, 100, 100, 100])
+    setAvPower(false)
+    const sequenceLayers = [
+      nightStage1Ref.current, nightStage2Ref.current, nightStage3Ref.current, nightStage4Ref.current,
+      morningStage1Ref.current, morningStage2Ref.current, morningStage3Ref.current,
+      morningCinema1Ref.current, morningCinema2Ref.current, morningCinema3Ref.current, morningCinema4Ref.current,
+      nightCinema1Ref.current, nightCinema2Ref.current, nightCinema3Ref.current, nightCinema4Ref.current,
+    ]
+    gsap.set(sequenceLayers, { opacity: 0 })
+    gsap.set(warmRef.current, { opacity: 0 })
+    gsap.set(skyMaskRef.current, { opacity: 0 })
+    gsap.set(ambientRef.current, { opacity: 0 })
+    gsap.set(dimRef.current, { opacity: 0 })
+    gsap.set(vignetteRef.current, { opacity: 0 })
+    gsap.set(curtainLRef.current, { xPercent: -100 })
+    gsap.set(curtainRRef.current, { xPercent: 100 })
+    gsap.set(stageRef.current, { filter: filterString(STATES.morning) })
+  }
+
+  const currentButton = roomButtons.find((b) => b.id === mode)!
 
   const lightRGB = kelvinToRGB(kelvin)
   const warmBg = buildWarmOverlay(lightRGB.r, lightRGB.g, lightRGB.b)
@@ -361,7 +398,7 @@ export function ExperienceDemo() {
   const spotlightsBg = buildSpotlights(lightRGB.r, lightRGB.g, lightRGB.b)
 
   const spotlightOpacity = mode === "morning" ? 0.55 : mode === "night" ? 0.75 : 0.5
-  const fixtureOverlay = fixtureLevels.map((level, index) => `radial-gradient(ellipse 18% 22% at ${[18, 40, 64, 84][index]}% 68%, rgba(${lightRGB.r},${lightRGB.g},${lightRGB.b},${(level / 100) * 0.48}), transparent 78%)`).join(", ")
+  const fixtureOverlay = fixtureLevels.map((level, index) => `radial-gradient(ellipse 18% 22% at ${room === "living" ? [18, 40, 64, 84][index] : [16, 38, 68, 86][index]}% ${room === "living" ? 68 : 72}%, rgba(${lightRGB.r},${lightRGB.g},${lightRGB.b},${(level / 100) * 0.48}), transparent 78%)`).join(", ")
 
   const kelvinLabel = (() => {
     if (kelvin <= 3000) return "Warm"
@@ -394,7 +431,7 @@ export function ExperienceDemo() {
         <div className="relative max-w-5xl mx-auto">
           <div ref={stageRef} className="relative aspect-16/10 rounded-2xl overflow-hidden shadow-2xl bg-neutral-900 isolate" style={{ filter: "brightness(1) contrast(1) saturate(1) hue-rotate(0deg)", willChange: "filter" }}>
             <div className="absolute inset-0" style={{ willChange: "opacity", transform: "translateZ(0)" }}>
-              <Image src={BASE_IMAGE} alt="Luxury living room" fill priority sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover select-none" draggable={false} />
+              <Image src={room === "living" ? BASE_IMAGE : "/images/Modern%20Luxury%20Bedroom%20with%20City%20Views.png"} alt={room === "living" ? "Luxury living room with skyline views" : "Modern luxury bedroom with city views"} fill priority sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover select-none" draggable={false} />
             </div>
 
             <div ref={nightStage1Ref} className="absolute inset-0" style={{ opacity: 0, willChange: "opacity", transform: "translateZ(0)" }}>
@@ -467,7 +504,7 @@ export function ExperienceDemo() {
             <div className="hidden md:block absolute top-6 right-6 pointer-events-none z-30 w-[260px]">
               <p className="text-[10px] tracking-[0.25em] uppercase text-white/60 mb-2 ml-1">System Status</p>
               <div className="rounded-2xl bg-black/65 backdrop-blur-md border border-white/10 p-4 space-y-3">
-                <StatusRow icon="lighting" label="Living Lights" value={status.lighting} />
+                <StatusRow icon="lighting" label={room === "living" ? "Living Lights" : "Bedroom Lights"} value={status.lighting} />
                 <StatusRow icon="curtains" label="Curtains" value={status.curtains} />
                 <StatusRow icon="av" label="AV" value={status.av} />
                 <StatusRow icon="hvac" label="HVAC" value={status.hvac} />
@@ -482,13 +519,18 @@ export function ExperienceDemo() {
             </div>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-2 sm:gap-3 md:gap-4 mt-8" role="tablist" aria-label="Lighting mode">
-            {BUTTONS.map((b) => {
+          <div className="flex justify-center gap-3 mt-8" role="group" aria-label="Choose room">
+            <button type="button" onClick={() => switchRoom("living")} aria-pressed={room === "living"} className={["rounded-full px-5 py-2.5 text-sm font-medium transition-all", room === "living" ? "bg-background text-foreground" : "bg-background/10 text-background/75 hover:bg-background/20"].join(" ")}>Living Room</button>
+            <button type="button" onClick={() => switchRoom("bedroom")} aria-pressed={room === "bedroom"} className={["rounded-full px-5 py-2.5 text-sm font-medium transition-all", room === "bedroom" ? "bg-background text-foreground" : "bg-background/10 text-background/75 hover:bg-background/20"].join(" ")}>Master Bedroom</button>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-2 sm:gap-3 md:gap-4 mt-8" role="tablist" aria-label="Room scene">
+            {roomButtons.map((b, index) => {
               const Icon = b.icon
               const active = mode === b.id
               return (
                 <button
-                  key={b.id}
+                  key={`${b.id}-${index}`}
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleSelect(b.id)}
@@ -509,7 +551,7 @@ export function ExperienceDemo() {
             <div className="rounded-2xl border border-background/10 bg-background/5 p-5">
               <p className="mb-4 text-[11px] uppercase tracking-[0.18em] text-background/70">Individual lighting · demo controls</p>
               <div className="space-y-4">
-                {["Cove lighting", "Ceiling spots", "Feature wall", "Accent lighting"].map((name, index) => (
+                {{...(room === "living" ? ["Cove lighting", "Ceiling spots", "Feature wall", "Accent lighting"] : ["Bedside left", "Bedside right", "Bedroom cove", "Wardrobe accent"])}.map((name, index) => (
                   <label key={name} className="block">
                     <span className="mb-2 flex justify-between text-sm text-background/85"><span>{name}</span><span className="tabular-nums">{fixtureLevels[index]}%</span></span>
                     <input aria-label={name + " brightness"} type="range" min="0" max="100" value={fixtureLevels[index]} onChange={(event) => setFixtureLevels((levels) => levels.map((level, i) => i === index ? Number(event.target.value) : level))} className="w-full accent-white" />
