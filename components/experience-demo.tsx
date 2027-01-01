@@ -141,6 +141,12 @@ export function ExperienceDemo() {
 
   const [lightProgress, setLightProgress] = useState(LIGHTS_STEADY.morning)
   const lightProgressRef = useRef(LIGHTS_STEADY.morning)
+
+  // Independent demo fixture levels; these are local simulation states only.
+  const [fixtureLevels, setFixtureLevels] = useState([100, 100, 100, 100])
+  const [hvacTarget, setHvacTarget] = useState(22)
+  const [avPower, setAvPower] = useState(false)
+  const [curtainPosition, setCurtainPosition] = useState(0)
   useEffect(() => { lightProgressRef.current = lightProgress }, [lightProgress])
 
   const stageRef = useRef<HTMLDivElement>(null)
@@ -355,6 +361,7 @@ export function ExperienceDemo() {
   const spotlightsBg = buildSpotlights(lightRGB.r, lightRGB.g, lightRGB.b)
 
   const spotlightOpacity = mode === "morning" ? 0.55 : mode === "night" ? 0.75 : 0.5
+  const fixtureOverlay = fixtureLevels.map((level, index) => `radial-gradient(ellipse 18% 22% at ${[18, 40, 64, 84][index]}% 68%, rgba(${lightRGB.r},${lightRGB.g},${lightRGB.b},${(level / 100) * 0.48}), transparent 78%)`).join(", ")
 
   const kelvinLabel = (() => {
     if (kelvin <= 3000) return "Warm"
@@ -369,8 +376,8 @@ export function ExperienceDemo() {
   const status = {
     lighting: lightsValue,
     curtains: mode === "morning" ? "Open" : mode === "night" ? "Partial" : "Closed",
-    av: mode === "cinema" ? "ON" : mode === "night" ? "Standby" : "Off",
-    hvac: "20°C",
+    av: avPower ? "ON" : "Standby",
+    hvac: `${hvacTarget}°C`,
   }
 
   const modeBadgeLabel = `${currentButton.label.toUpperCase()} MODE ACTIVE`
@@ -420,6 +427,7 @@ export function ExperienceDemo() {
             <div ref={vignetteRef} aria-hidden className="absolute inset-0 pointer-events-none" style={{ background: VIGNETTE, opacity: 0, willChange: "opacity" }} />
 
             <div aria-hidden className="absolute inset-0 pointer-events-none" style={{ background: spotlightsBg, mixBlendMode: "overlay", opacity: spotlightOpacity, transition: "background 180ms ease-out, opacity 600ms ease-out", zIndex: 19 }} />
+            <div aria-hidden className="absolute inset-0 pointer-events-none" style={{ background: fixtureOverlay, mixBlendMode: "screen", opacity: 1, transition: "background 180ms ease-out", zIndex: 18 }} />
 
             <div ref={curtainLRef} aria-hidden className="absolute top-0 bottom-0 left-0 pointer-events-none" style={{ width: "52%", background: CURTAIN_FABRIC, boxShadow: "inset -40px 0 60px -20px rgba(0,0,0,0.6), inset -2px 0 0 0 rgba(255,240,210,0.3), 4px 0 12px rgba(0,0,0,0.4)", transform: "translateX(-100%)", willChange: "transform", zIndex: 20 }} />
             <div ref={curtainRRef} aria-hidden className="absolute top-0 bottom-0 right-0 pointer-events-none" style={{ width: "52%", background: CURTAIN_FABRIC, boxShadow: "inset 40px 0 60px -20px rgba(0,0,0,0.6), inset 2px 0 0 0 rgba(255,240,210,0.3), -4px 0 12px rgba(0,0,0,0.4)", transform: "translateX(100%)", willChange: "transform", zIndex: 20 }} />
@@ -495,6 +503,31 @@ export function ExperienceDemo() {
                 </button>
               )
             })}
+          </div>
+
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <div className="rounded-2xl border border-background/10 bg-background/5 p-5">
+              <p className="mb-4 text-[11px] uppercase tracking-[0.18em] text-background/70">Individual lighting · demo controls</p>
+              <div className="space-y-4">
+                {["Cove lighting", "Ceiling spots", "Feature wall", "Accent lighting"].map((name, index) => (
+                  <label key={name} className="block">
+                    <span className="mb-2 flex justify-between text-sm text-background/85"><span>{name}</span><span className="tabular-nums">{fixtureLevels[index]}%</span></span>
+                    <input aria-label={name + " brightness"} type="range" min="0" max="100" value={fixtureLevels[index]} onChange={(event) => setFixtureLevels((levels) => levels.map((level, i) => i === index ? Number(event.target.value) : level))} className="w-full accent-white" />
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-background/10 bg-background/5 p-5">
+              <p className="mb-4 text-[11px] uppercase tracking-[0.18em] text-background/70">Comfort & entertainment · demo controls</p>
+              <label className="block text-sm text-background/85">HVAC setpoint <span className="float-right tabular-nums">{hvacTarget}°C</span>
+                <input aria-label="HVAC temperature setpoint" type="range" min="16" max="30" value={hvacTarget} onChange={(event) => setHvacTarget(Number(event.target.value))} className="mt-3 w-full accent-white" />
+              </label>
+              <div className="mt-5 flex items-center justify-between gap-3 text-sm text-background/85">
+                <span>TV / AV system</span>
+                <button type="button" aria-pressed={avPower} onClick={() => setAvPower((value) => !value)} className="rounded-full border border-background/20 px-4 py-2 transition-colors hover:bg-background/10">{avPower ? "Power on" : "Standby"}</button>
+              </div>
+              <p className="mt-4 text-xs leading-relaxed text-background/45">These controls simulate device feedback in this website demo. They do not connect to or operate physical equipment.</p>
+            </div>
           </div>
 
           <p className="mt-4 text-center text-xs text-background/40 tabular-nums" aria-live="polite">
