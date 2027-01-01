@@ -93,7 +93,6 @@ export function ExperienceDemo() {
         <div className="relative isolate min-h-[680px] overflow-hidden border border-white/10 bg-[#24221f] sm:min-h-[760px]">
           <div className="absolute inset-0">
             <Image key={activeRoom.image} src={activeRoom.image} alt={activeRoom.name} fill priority={false} sizes="(max-width: 768px) 100vw, 1500px" className="object-cover transition-opacity duration-700" />
-            <div className="absolute inset-0 bg-black/20 transition-colors duration-1000" style={{ opacity: overlay + 0.08 }} />
             <div className="absolute inset-0 transition-all duration-[1800ms]" style={{ background: `linear-gradient(115deg, rgba(10,9,8,${0.18 + dimming * 0.52}) 0%, rgba(10,9,8,${0.03 + dimming * 0.22}) 58%, rgba(10,9,8,${0.12 + dimming * 0.38}) 100%)` }} />
             <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse at 50% 45%, rgba(255,190,112,${warmth * 0.38}) 0%, transparent 68%), linear-gradient(90deg, rgba(12,10,8,${curtainClosed * 0.35}) 0%, transparent 18%, transparent 82%, rgba(12,10,8,${curtainClosed * 0.35}) 100%)` }} />
           </div>
