@@ -95,6 +95,14 @@ export function ExperienceDemo() {
             <Image key={activeRoom.image} src={activeRoom.image} alt={activeRoom.name} fill priority={false} sizes="(max-width: 768px) 100vw, 1500px" className="object-cover" style={{ filter: `brightness(${0.1 + (live.brightness / 100) * 0.9}) saturate(${0.68 + (live.brightness / 100) * 0.32})` }} />
             <div className="absolute inset-0 pointer-events-none" style={{ background: `linear-gradient(115deg, rgba(10,9,8,${0.12 + dimming * 0.66}) 0%, rgba(10,9,8,${0.02 + dimming * 0.3}) 58%, rgba(10,9,8,${0.08 + dimming * 0.52}) 100%)` }} />
             <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse at 50% 45%, rgba(255,190,112,${warmth * 0.38}) 0%, transparent 68%), linear-gradient(90deg, rgba(12,10,8,${curtainClosed * 0.35}) 0%, transparent 18%, transparent 82%, rgba(12,10,8,${curtainClosed * 0.35}) 100%)` }} />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[2] w-1/2 overflow-hidden" style={{ transform: `translateX(-${live.curtain}%)` }}>
+              <div className="absolute inset-0 origin-left shadow-[18px_0_35px_rgba(0,0,0,0.35)]" style={{ background: "repeating-linear-gradient(90deg, #302b25 0px, #51483c 12px, #786b59 23px, #4a4238 34px, #2b2722 46px)", clipPath: "polygon(0 0, 100% 0, 94% 100%, 0 100%)" }} />
+              <div className="absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-black/35 to-transparent" />
+            </div>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-[2] w-1/2 overflow-hidden" style={{ transform: `translateX(${live.curtain}%)` }}>
+              <div className="absolute inset-0 shadow-[-18px_0_35px_rgba(0,0,0,0.35)]" style={{ background: "repeating-linear-gradient(90deg, #302b25 0px, #51483c 12px, #786b59 23px, #4a4238 34px, #2b2722 46px)", clipPath: "polygon(6% 0, 100% 0, 100% 100%, 0 100%)" }} />
+              <div className="absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-black/35 to-transparent" />
+            </div>
           </div>
 
           <div className="relative z-10 flex min-h-[680px] flex-col justify-between p-6 sm:min-h-[760px] sm:p-10 lg:p-14">
